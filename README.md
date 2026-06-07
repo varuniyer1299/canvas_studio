@@ -1,17 +1,49 @@
-# canvas_studio
+# Canvas Studio
 
-A new Flutter project.
+A professional-grade, reactive canvas editor built with Flutter and Clean Architecture. This application allows users to place, move, and configure various widgets on a canvas, with full support for undo/redo and persistent storage.
 
-## Getting Started
+## Design Overview
+This project follows **Clean Architecture** principles to ensure a clear separation of concerns, testability, and maintainability. By decoupling the UI, business logic (BLoC), and data sources, the codebase remains modular and scalable.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## 1. Widget Registration & Schema Definitions
+Widgets are managed via a centralized `WidgetRegistry`.
+* **Registration:** Each widget type is defined as an enum or constant type, and the `WidgetRegistry` maps these types to their default configurations.
+* **Schema Definition:** Default properties (e.g., `text` for a TextWidget, `color` for a Container) are stored in a schema defined within the `WidgetRegistry`.
+* **Dynamic Instantiation:** When adding a widget, the UI sends a type identifier to the BLoC, which fetches the corresponding default properties from the registry to initialize the `WidgetInstance`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## 2. BLoC & Editor State Management
+The `EditorBloc` acts as the single source of truth for the application state.
+* **Event-Driven:** Every user interaction (Add, Move, Delete, Update, Clear) is dispatched as an `EditorEvent`.
+* **History Management:** The state maintains a `history` list and a `historyIndex` pointer. 
+    * Every modification creates a new entry in the history, effectively enabling an undo/redo stack.
+    * We use a `_pushToHistory` helper to ensure that "future" states are truncated when a user performs a new action after an undo, maintaining a consistent timeline.
+* **Immutability:** The state uses `copyWith` to generate new instances, ensuring Flutter's reactive UI updates are triggered correctly.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 3. Layout JSON Persistence
+Persistence is handled through a dedicated Data Layer.
+* **Serialization:** The layout (a list of `WidgetInstance` objects) is serialized to JSON.
+* **Storage:** We use `SharedPreferences` as the local storage mechanism.
+* **Persistence Flow:** The BLoC triggers a `SaveCanvasEvent` on every state change. This event calls the `SaveLayoutUseCase`, which abstracts the storage implementation details from the business logic.
+
+## 4. Clean Architecture & Dependency Injection
+The project is organized into three distinct layers:
+* **Domain Layer:** Contains core `entities` (`WidgetInstance`) and `usecases` (`SaveLayoutUseCase`, `LoadLayoutUseCase`). This layer has no dependencies on the UI or Data layers.
+* **Data Layer:** Implements the `repositories` defined in the Domain layer, handling JSON conversion and storage logic.
+* **Presentation Layer:** Contains the Flutter UI and `EditorBloc`. 
+* **Injection:** Dependency injection is used to provide the `SaveLayoutUseCase` and `LoadLayoutUseCase` instances to the BLoC constructor, enabling easy mocking during tests.
+
+---
+
+## 5. Running the Project
+
+### Prerequisites
+* Flutter SDK installed.
+* An editor like VS Code or Android Studio.
+
+### Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/varuniyer1299/canvas_studio.git
+   cd canvas_studio
