@@ -47,3 +47,18 @@ The project is organized into three distinct layers:
    ```bash
    git clone https://github.com/varuniyer1299/canvas_studio.git
    cd canvas_studio
+   ```
+2. Install dependencies
+```bash
+   flutter pub get
+```
+3. Run the application
+```bash
+   flutter run
+```
+## 6. Testing
+To run the comprehensive test suite (Unit and BLoC tests):
+```bash
+   flutter test
+```
+
