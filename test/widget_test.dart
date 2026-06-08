@@ -29,7 +29,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Studio Canvas'), findsOneWidget);
-    expect(find.textContaining('Drag & Drop elements'), findsOneWidget);
+    expect(find.text('Widgets'), findsOneWidget);
+    expect(find.text('Properties'), findsOneWidget);
   });
 }

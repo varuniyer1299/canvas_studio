@@ -138,7 +138,7 @@ class EditorBloc extends Bloc<EditorEvent, EditorState> {
     emit(
       state.copyWith(
         canvasWidgets: emptyList,
-        selectedWidgetId: null,
+        selectedWidgetId: 'CLEAR',
         history: newHistory,
         historyIndex: newHistory.length - 1,
       ),
