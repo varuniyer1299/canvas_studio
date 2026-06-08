@@ -62,3 +62,15 @@ To run the comprehensive test suite (Unit and BLoC tests):
    flutter test
 ```
 
+## Design Decisions & Tradeoffs
+## 1. State Management & History
+* **Decision:** Implemented a Command-History pattern for Undo/Redo.
+* **Tradeoff:** Storing full snapshots ensures total state consistency but increases memory usage. I chose to prioritize data integrity over minimal memory footprint.
+* **Linearity:** The history is truncated upon new actions while in an undone state to maintain a predictable, linear timeline.
+## 2. Drag-and-Drop Architecture
+* **Decision:** Centralized DragTarget receiver for both new palette items and existing canvas widgets.Tradeoff: I currently use defensive checks (isExisting) to prevent duplicates. 
+* **Evolution:** I have identified a path toward intent-based routing, where the system distinguishes between "Type" payloads (for Add events) and "ID" payloads (for Move events) to eliminate ambiguity.
+## 3. Performance Optimization
+* **Decision:** Moved business logic (such as searching for selected widgets) out of the UI build() methods.
+* **Tradeoff:** Added small amounts of logic to EditorState (computed getters).Result: Significantly improved frame consistency by avoiding O(n) search operations during UI rebuilds.
+
