@@ -16,8 +16,7 @@ class CanvasArea extends StatelessWidget {
       key: canvasKey,
       onAcceptWithDetails: (details) {
         final state = context.read<EditorBloc>().state;
-        final isExisting = state.canvasWidgets.any((w) => w.id == details.data);
-        
+        final isExisting = state.widgetExists(details.data);
         if (!isExisting) {
           final RenderBox? box = canvasKey.currentContext?.findRenderObject() as RenderBox?;
           if (box != null) {
@@ -30,6 +29,7 @@ class CanvasArea extends StatelessWidget {
         color: Colors.white,
         child: BlocBuilder<EditorBloc, EditorState>(
           builder: (context, state) {
+            final selectedWidget = state.selectedWidget();
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -61,20 +61,20 @@ class CanvasArea extends StatelessWidget {
                     ),
                   );
                 }),
-                ...state.canvasWidgets.where((w) => w.id == state.selectedWidgetId).map((w) {
-                  return Positioned(
-                    left: w.x + 80,
-                    top: w.y - 15,
+                if(selectedWidget !=null)
+                  Positioned(
+                    left: selectedWidget.x + 80,
+                    top: selectedWidget.y - 15,
                     child: GestureDetector(
-                      onTap: () => context.read<EditorBloc>().add(DeleteWidgetEvent(w.id)),
+                      onTap: () => context.read<EditorBloc>().add(DeleteWidgetEvent(selectedWidget.id)),
                       child: const CircleAvatar(
                         radius: 12,
                         backgroundColor: Colors.red,
                         child: Icon(Icons.close, size: 16, color: Colors.white),
                       ),
                     ),
-                  );
-                }),
+                  )
+                ,
               ],
             );
           },

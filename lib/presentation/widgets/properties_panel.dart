@@ -21,19 +21,14 @@ class PropertiesPanel extends StatelessWidget {
       ),
       child: BlocBuilder<EditorBloc, EditorState>(
         builder: (context, state) {
-          final selected = state.canvasWidgets.firstWhere(
-            (w) => w.id == state.selectedWidgetId,
-            orElse: () =>
-                const WidgetInstance(id: '', type: '', properties: {}),
-          );
-
-          if (selected.id.isEmpty) {
+          final selected = state.selectedWidget();
+          if (selected?.id.isEmpty ?? true) {
             return const Center(
               child: Icon(Icons.touch_app, color: Colors.grey),
             );
           }
 
-          final schema = WidgetRegistry.getSchema(selected.type);
+          final schema = WidgetRegistry.getSchema(selected!.type);
 
           return SingleChildScrollView(
             child: Padding(

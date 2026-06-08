@@ -24,10 +24,27 @@ class EditorState extends Equatable {
       canvasWidgets: canvasWidgets ?? this.canvasWidgets,
       history: history ?? this.history,
       historyIndex: historyIndex ?? this.historyIndex,
-      selectedWidgetId: selectedWidgetId == 'CLEAR' ? null : (selectedWidgetId ?? this.selectedWidgetId),
+      selectedWidgetId: selectedWidgetId == 'CLEAR'
+          ? null
+          : (selectedWidgetId ?? this.selectedWidgetId),
     );
   }
 
   @override
-  List<Object?> get props => [canvasWidgets, history, historyIndex, selectedWidgetId];
+  List<Object?> get props => [
+    canvasWidgets,
+    history,
+    historyIndex,
+    selectedWidgetId,
+  ];
+
+  WidgetInstance? selectedWidget() {
+    try {
+      return canvasWidgets.firstWhere((w) => w.id == selectedWidgetId);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  bool widgetExists(String id) => canvasWidgets.any((w) => w.id == id);
 }
