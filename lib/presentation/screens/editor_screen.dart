@@ -33,7 +33,7 @@ class _EditorScreenState extends State<EditorScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: CanvasArea()),
+          Positioned.fill(child: CanvasArea()),
           Positioned(
             top: 16,
             left: 0,

@@ -6,22 +6,24 @@ import '../bloc/editor_state.dart';
 import '../registry/widget_registry.dart';
 
 class CanvasArea extends StatelessWidget {
-  const CanvasArea({super.key});
+  CanvasArea({super.key});
+  final GlobalKey canvasKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey canvasKey = GlobalKey();
-
     return DragTarget<String>(
       key: canvasKey,
       onAcceptWithDetails: (details) {
         final state = context.read<EditorBloc>().state;
         final isExisting = state.widgetExists(details.data);
         if (!isExisting) {
-          final RenderBox? box = canvasKey.currentContext?.findRenderObject() as RenderBox?;
+          final RenderBox? box =
+              canvasKey.currentContext?.findRenderObject() as RenderBox?;
           if (box != null) {
             final local = box.globalToLocal(details.offset);
-            context.read<EditorBloc>().add(AddWidgetEvent(details.data, local.dx, local.dy));
+            context.read<EditorBloc>().add(
+              AddWidgetEvent(details.data, local.dx, local.dy),
+            );
           }
         }
       },
@@ -40,41 +42,56 @@ class CanvasArea extends StatelessWidget {
                     left: w.x,
                     top: w.y,
                     child: GestureDetector(
-                      onTap: () => context.read<EditorBloc>().add(SelectWidgetEvent(w.id)),
+                      onTap: () => context.read<EditorBloc>().add(
+                        SelectWidgetEvent(w.id),
+                      ),
                       child: Draggable<String>(
                         data: w.id,
-                        feedback: Opacity(opacity: 0.6, child: WidgetRegistry.render(w)),
+                        feedback: Opacity(
+                          opacity: 0.6,
+                          child: WidgetRegistry.render(w),
+                        ),
                         onDragEnd: (details) {
-                          final RenderBox? box = canvasKey.currentContext?.findRenderObject() as RenderBox?;
+                          final RenderBox? box =
+                              canvasKey.currentContext?.findRenderObject()
+                                  as RenderBox?;
                           if (box != null) {
                             final local = box.globalToLocal(details.offset);
-                            context.read<EditorBloc>().add(MoveWidgetEvent(w.id, local.dx, local.dy));
+                            context.read<EditorBloc>().add(
+                              MoveWidgetEvent(w.id, local.dx, local.dy),
+                            );
                           }
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
+                            border: isSelected
+                                ? Border.all(color: Colors.blue, width: 2)
+                                : null,
                           ),
-                          child: IgnorePointer(ignoring: true, child: WidgetRegistry.render(w)),
+                          child: IgnorePointer(
+                            ignoring: true,
+                            child: WidgetRegistry.render(w),
+                          ),
                         ),
                       ),
                     ),
                   );
                 }),
-                if(selectedWidget !=null)
+                if (selectedWidget != null)
                   Positioned(
                     left: selectedWidget.x + 80,
                     top: selectedWidget.y - 15,
                     child: GestureDetector(
-                      onTap: () => context.read<EditorBloc>().add(DeleteWidgetEvent(selectedWidget.id)),
+                      onTap: () => context.read<EditorBloc>().add(
+                        DeleteWidgetEvent(selectedWidget.id),
+                      ),
                       child: const CircleAvatar(
                         radius: 12,
                         backgroundColor: Colors.red,
                         child: Icon(Icons.close, size: 16, color: Colors.white),
                       ),
                     ),
-                  )
-                ,
+                  ),
               ],
             );
           },
